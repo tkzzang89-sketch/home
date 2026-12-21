@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>현관 스마트 대시보드 (서 있는 짱아)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      background-color: #ffffff;
+      color: #000000;
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    }
+    body { padding: 16px; }
+    .container {
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      background-color: #ffffff;
+      border: 4px solid #000000;
+      padding: 20px;
+    }
+    /* 상단 날짜 및 시계 */
+    .time-box {
+      text-align: center;
+      border-bottom: 4px solid #000000;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+    .date-text { font-size: 28px; font-weight: 700; margin-bottom: 6px; }
+    .clock-text { font-size: 80px; font-weight: 900; line-height: 1.05; }
+    /* 중단 날씨 + 서 있는 짱아 */
+    .weather-box {
+      border-bottom: 4px solid #000000;
+      padding-bottom: 18px;
+      margin-bottom: 18px;
+    }
+    .weather-row { display: table; width: 100%; }
+    .weather-left { display: table-cell; width: 58%; vertical-align: middle; padding-right: 12px; }
+    .weather-right { display: table-cell; width: 42%; vertical-align: middle; text-align: center; }
+    .weather-temp { font-size: 58px; font-weight: 900; line-height: 1.05; margin-bottom: 6px; }
+    .weather-info { font-size: 19px; font-weight: 700; line-height: 1.45; margin-bottom: 14px; }
+    .advice-card {
+      border: 3px solid #000000;
+      border-radius: 14px;
+      padding: 12px 14px;
+      background-color: #ffffff;
+      color: #000000;
+    }
+    .advice-card.rain-mode { background-color: #000000; color: #ffffff; }
+    .advice-outfit { font-size: 19px; font-weight: 900; margin-bottom: 6px; word-break: keep-all; }
+    .advice-umbrella { font-size: 18px; font-weight: 800; }
+    .character-label {
+      display: inline-block;
+      border: 2px solid #000000;
+      border-radius: 6px;
+      padding: 3px 10px;
+      font-size: 16px;
+      font-weight: 800;
+      margin-top: 4px;
+      background-color: #ffffff;
+    }
+    /* 하단 주수별 맞춤 응원 영역 */
+    .memo-box {
+      border: 4px solid #000000;
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .memo-title {
+      font-size: 21px;
+      font-weight: 800;
+      border-bottom: 2px solid #000000;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+    .memo-content { font-size: 26px; font-weight: 900; line-height: 1.4; word-break: keep-all; }
+    .memo-source { margin-top: 8px; font-size: 17px; font-weight: 700; }
+    .footer { text-align: center; font-size: 14px; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="time-box">
+      <div id="date-display" class="date-text">2026년 12월 21일 (월)</div>
+      <div id="clock-display" class="clock-text">13:37</div>
+    </div>
+
+    <div class="weather-box">
+      <div class="weather-row">
+        <div class="weather-left">
+          <div id="temp-display" class="weather-temp">5°C</div>
+          <div id="weather-detail" class="weather-info">
+            남양주 호평동<br>
+            최저 -1° / 최고 8° · 강수확률 10%
+          </div>
+          <div id="advice-card" class="advice-card">
+            <div id="outfit-display" class="advice-outfit">옷차림: 패딩, 두꺼운 코트, 목도리, 장갑</div>
+            <div id="umbrella-display" class="advice-umbrella">우산 필요 없음</div>
+          </div>
+        </div>
+        <div class="weather-right">
+          <div id="character-box">
+            <svg width="170" height="196" viewBox="0 0 170 196" xmlns="http://www.w3.org/2000/svg">
+              <rect x="0" y="0" width="170" height="196" fill="#ffffff"/>
+              <rect x="57" y="114" width="17" height="62" fill="#2e2e2e" stroke="#000" stroke-width="2.4"/>
+              <rect x="82" y="114" width="17" height="62" fill="#2e2e2e" stroke="#000" stroke-width="2.4"/>
+              <ellipse cx="65" cy="181" rx="13" ry="6" fill="#1f1f1f" stroke="#000" stroke-width="2.2"/>
+              <ellipse cx="91" cy="181" rx="13" ry="6" fill="#1f1f1f" stroke="#000" stroke-width="2.2"/>
+              <rect x="42" y="70" width="72" height="64" rx="8" fill="#4d4d4d" stroke="#000" stroke-width="2.6"/>
+              <line x1="44" y1="92" x2="112" y2="92" stroke="#fff" stroke-width="2"/>
+              <line x1="44" y1="114" x2="112" y2="114" stroke="#fff" stroke-width="2"/>
+              <rect x="28" y="75" width="14" height="48" rx="5" fill="#3d3d3d" stroke="#000" stroke-width="2.2"/>
+              <rect x="114" y="75" width="14" height="48" rx="5" fill="#3d3d3d" stroke="#000" stroke-width="2.2"/>
+              <ellipse cx="35" cy="128" rx="6.5" ry="6" fill="#1e1e1e" stroke="#000" stroke-width="2"/>
+              <ellipse cx="121" cy="128" rx="6.5" ry="6" fill="#1e1e1e" stroke="#000" stroke-width="2"/>
+              <rect x="54" y="65" width="48" height="13" rx="5" fill="#ffffff" stroke="#000" stroke-width="2.4"/>
+              <path d="M54,34 Q70,8 100,14 Q120,18 116,40 Z" fill="#b8b8b8" stroke="#000" stroke-width="2.4"/>
+              <ellipse cx="106" cy="18" rx="13" ry="11" fill="#c8c8c8" stroke="#000" stroke-width="2.2"/>
+              <path d="M101,19 A5.5,5.5 0 1,1 112,17" fill="none" stroke="#000" stroke-width="2"/>
+              <ellipse cx="78" cy="45" rx="29" ry="23" fill="#f5f5f5" stroke="#000" stroke-width="2.6"/>
+              <ellipse cx="49" cy="46" rx="5.5" ry="8" fill="#ededed" stroke="#000" stroke-width="2"/>
+              <ellipse cx="107" cy="46" rx="5.5" ry="8" fill="#ededed" stroke="#000" stroke-width="2"/>
+              <path d="M60,34 Q67,29 74,34" fill="none" stroke="#000" stroke-width="2"/>
+              <path d="M82,34 Q89,29 96,34" fill="none" stroke="#000" stroke-width="2"/>
+              <circle cx="67" cy="44" r="7.5" fill="#000"/>
+              <circle cx="89" cy="44" r="7.5" fill="#000"/>
+              <circle cx="69" cy="43" r="2.5" fill="#fff"/>
+              <circle cx="91" cy="43" r="2.5" fill="#fff"/>
+              <ellipse cx="79" cy="58" rx="4" ry="4.5" fill="#666" stroke="#000" stroke-width="1.8"/>
+            </svg>
+          </div>
+          <div id="character-tag" class="character-label">짱아 · 패딩</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 임신 주수 + D-Day + 맞춤형 응원 한 구절 -->
+    <div class="memo-box">
+      <div id="memo-title" class="memo-title">17주 5일차 · 출산까지 D-156</div>
+      <div id="memo-display" class="memo-content">
+        두 사람의 심장이 함께 뛰는 날, 세상은 조금 더 다정해진다.
+      </div>
+      <div id="memo-source" class="memo-source">
+        가장 연약한 순간에 가장 큰 용기가 자라요
+      </div>
+    </div>
+
+    <div class="footer">© 2026 [LEE TAEKYUNG]. All Rights Reserved.</div>
+  </div>
+
+  <script type="text/javascript">
+    var LAT = 37.656;
+    var LON = 127.247;
+
+    // 기준일: 2026년 12월 21일 = 임신 17주 5일차 (124일째)
+    var BASE_DATE = new Date(2026, 11, 21); // 월은 0부터 시작하므로 11이 12월
+    var BASE_DAYS = (17 * 7) + 5;           // 124일
+    var FULL_TERM_DAYS = 40 * 7;            // 280일 (40주 0일)
+
+    // 임신 시기별 맞춤 응원 구절
+    var STAGE_QUOTES = {
+      // 17~20주 (중기 안정기 · 태동 시작)
+      midEarly: [
+        { text: "두 사람의 심장이 함께 뛰는 날, 세상은 조금 더 다정해진다.", sub: "곧 반가운 첫 태동이 찾아올 거예요" },
+        { text: "숨을 고르는 것만으로도 이미 절반은 건넌 것이다.", sub: "안정기에도 무리하지 말고 쉬어가요" },
+        { text: "작은 발길질 하나가 곧 세상에서 가장 큰 인사가 된다.", sub: "혜영님, 오늘도 충분히 잘 해내고 있어요" }
+      ],
+      // 21~24주 (배가 불러오고 몸이 무거워지는 시기)
+      midLate: [
+        { text: "몸이 조금 무거워진 만큼 사랑의 무게가 단단해지고 있다.", sub: "따뜻한 물과 스트레칭 잊지 마세요" },
+        { text: "완벽한 하루가 아니라 무사한 하루면 충분하다.", sub: "피곤한 날엔 편하게 기대 쉬어요" },
+        { text: "천천히 걸어도 우리가 가는 길은 조금도 늦지 않다.", sub: "언제나 가장 든든한 편이 되어줄게요" }
+      ],
+      // 25~27주 (임당 검사 등 건강 체크 시기)
+      checkUp: [
+        { text: "작은 걱정들은 잠시 내려놓고 오늘의 웃음만 챙기자.", sub: "차근차근 건강하게 잘 지나갈 거예요" },
+        { text: "불안은 준비하고 있다는 증거이고, 기대는 사랑한다는 증거다.", sub: "지금까지도 정말 잘해왔어요" },
+        { text: "오늘 견뎌낸 작은 수고가 내일의 큰 안심이 된다.", sub: "맛있는 거 챙겨 먹고 힘내요" }
+      ],
+      // 28~31주 (임신 후기 진입)
+      lateEarly: [
+        { text: "어느새 마지막 계절, 아기를 만날 날이 한 뼘 더 가까워졌다.", sub: "이제는 낮잠도 꼭 챙겨 주세요" },
+        { text: "지칠 때는 멈춰 서서 숨을 크게 들이쉬어도 괜찮다.", sub: "혼자가 아니에요, 늘 함께해요" },
+        { text: "우리가 기다려온 가장 따뜻한 계절이 오고 있다.", sub: "천천히 하나씩 준비해 봐요" }
+      ],
+      // 32~35주 (출산 준비 · 가진통)
+      lateMid: [
+        { text: "설렘과 두려움이 함께 오는 것은 당연한 마음이다.", sub: "모든 준비는 이미 충분해요" },
+        { text: "가장 연약한 순간에 가장 큰 용기가 자란다.", sub: "두렵지 않게 옆을 꼭 지킬게요" },
+        { text: "오늘 하루도 버텨낸 당신은 정말 단단하고 멋지다.", sub: "따뜻하게 몸 녹이고 푹 자요" }
+      ],
+      // 36주~출산 전후 (만삭)
+      fullTerm: [
+        { text: "이제 언제 만나도 반가운 날, 가장 큰 기적이 문을 두드린다.", sub: "혜영님, 지금까지 정말 고생 많았어요" },
+        { text: "곧 들려올 첫 울음소리가 우리 삶의 가장 아름다운 노래가 된다.", sub: "힘 빼고 편안하게 호흡해요" },
+        { text: "고맙고, 사랑하고, 당신이 있어 정말 든든하다.", sub: "우리 셋이 만날 날을 기다려요" }
+      ]
+    };
+
+    function byId(id) { return document.getElementById(id); }
+
+    // 현재 날짜 기준 임신 주수 / 일차 / D-Day 및 맞춤 문구 갱신
+    function updatePregnancyBanner(now) {
+      try {
+        var todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        var diffDays = Math.floor((todayMidnight - BASE_DATE) / 86400000);
+        var currentDays = BASE_DAYS + diffDays;
+        if (currentDays < 0) currentDays = 0;
+
+        var weeks = Math.floor(currentDays / 7);
+        var days = currentDays % 7;
+        var dDay = FULL_TERM_DAYS - currentDays;
+
+        var titleText = weeks + "주 " + days + "일차 · ";
+        if (dDay > 0) titleText += "출산까지 D-" + dDay;
+        else if (dDay === 0) titleText += "예정일 D-Day!";
+        else titleText += "만날 날 D+" + Math.abs(dDay);
+
+        byId("memo-title").innerHTML = titleText;
+
+        var list = STAGE_QUOTES.midEarly;
+        if (weeks >= 36) list = STAGE_QUOTES.fullTerm;
+        else if (weeks >= 32) list = STAGE_QUOTES.lateMid;
+        else if (weeks >= 28) list = STAGE_QUOTES.lateEarly;
+        else if (weeks >= 25) list = STAGE_QUOTES.checkUp;
+        else if (weeks >= 21) list = STAGE_QUOTES.midLate;
+
+        var idx = currentDays % list.length;
+        byId("memo-display").innerHTML = list[idx].text;
+        byId("memo-source").innerHTML = list[idx].sub;
+      } catch (e) {}
+    }
+
+    function updateClock() {
+      try {
+        var now = new Date();
+        var days = ["일", "월", "화", "수", "목", "금", "토"];
+        var h = now.getHours();
+        var m = now.getMinutes();
+        if (h < 10) h = "0" + h;
+        if (m < 10) m = "0" + m;
+        byId("date-display").innerHTML =
+          now.getFullYear() + "년 " + (now.getMonth() + 1) + "월 " + now.getDate() + "일 (" + days[now.getDay()] + ")";
+        byId("clock-display").innerHTML = h + ":" + m;
+        updatePregnancyBanner(now);
+      } catch (e) {}
+    }
+
+    function getOutfitText(temp) {
+      if (temp >= 28) return "민소매, 반팔, 반바지";
+      if (temp >= 23) return "반팔, 얇은 셔츠, 면바지";
+      if (temp >= 17) return "긴팔 티, 얇은 가디건, 슬랙스";
+      if (temp >= 9) return "트렌치코트, 자켓, 니트";
+      return "패딩, 두꺼운 코트, 목도리, 장갑";
+    }
+
+    function renderCharacter(temp, rainProb) {
+      var isRainy = rainProb >= 40;
+      var outfit = temp >= 23 ? "tshirt" : (temp >= 17 ? "cardigan" : (temp >= 9 ? "coat" : "padding"));
+
+      byId("character-tag").innerHTML = isRainy ? "짱아 · 우산" : (
+        outfit === "tshirt" ? "짱아 · 반팔" :
+        outfit === "cardigan" ? "짱아 · 긴팔" :
+        outfit === "coat" ? "짱아 · 코트" : "짱아 · 패딩"
+      );
+
+      var bodySvg = "";
+      if (outfit === "tshirt") {
+        bodySvg =
+          '<rect x="57" y="114" width="17" height="30" fill="#c0c0c0" stroke="#000" stroke-width="2.4"/>' +
+          '<rect x="82" y="114" width="17" height="30" fill="#c0c0c0" stroke="#000" stroke-width="2.4"/>' +
+          '<rect x="59" y="144" width="13" height="32" fill="#f4f4f4" stroke="#000" stroke-width="2.2"/>' +
+          '<rect x="84" y="144" width="13" height="32" fill="#f4f4f4" stroke="#000" stroke-width="2.2"/>' +
+          '<ellipse cx="65" cy="181" rx="13" ry="6" fill="#1f1f1f" stroke="#000" stroke-width="2.2"/>' +
+          '<ellipse cx="91" cy="181" rx="13" ry="6" fill="#1f1f1f" stroke="#000" stroke-width="2.2"/>' +
+          '<rect x="50" y="74" width="56" height="46" rx="6" fill="#ffffff" stroke="#000" stroke-width="2.4"/>' +
+          '<rect x="36" y="76" width="14" height="18" fill="#dcdcdc" stroke="#000" stroke-width="2.2"/>' +
+          '<rect x="106" y="76" width="14" height="18" fill="#dcdcdc" stroke="#000" stroke-width="2.2"/>' +
+          '<rect x="38" y="94" width="10" height="26" fill="#f4f4f4" stroke="#000" stroke-width="2"/>' +
+          '<rect x="108" y="94" width="10" height="26" fill="#f4f4f4" stroke="#000" stroke-width="2"/>';
+      } else if (outfit === "cardigan") {
+        bodySvg =
+          '<rect x="57" y="114" width="17" height="62" fill="#4a4a4a" stroke="#000" stroke-width="2.4"/>' +
+          '<rect x="82" y="114" width="17" height="62" fill="#4a4a4a" stroke="#000" stroke-width="2.4"/>' +
+          '<ellipse cx="65" cy="181" rx="13" ry="6" fill="#1f1f1f" stroke="#000" stroke-width="2.2"/>' +
+          '<ellipse cx="91" cy="181" rx="13" ry="6" fill="#1f1f1f" stroke="#000" stroke-width="2.2"/>' +
+          '<rect x="48" y="73" width="60" height="50" rx="6" fill="#d4d4d4" stroke="#000" stroke-width="2.4"/>' +
+          '<polygon points="68,74 78,104 88,74" fill="#fff" stroke="#000" stroke-width="2"/>' +
+          '<rect x="34" y="76" width="14" height="46" fill="#c0c0c0" stroke="#000" stroke-width="2.2"/>' +
+          '<rect x="108" y="76" width="14" height="46" fill="#c0c0c0" stroke="#000" stroke-width="2.2"/>' +
+          '<ellipse cx="41" cy="126" rx="5.5" ry="5" fill="#f4f4f4" stroke="#000" stroke-width="2"/>' +
+          '<ellipse cx="115" cy="126" rx="5.5" ry="5" fill="#f4f4f4" stroke="#000" stroke-width="2"/>';
+      } else if (outfit === "coat") {
+        bodySvg =
+          '<rect x="57" y="114" width="17" height="62" fill="#4a4a4a" stroke="#000" stroke-width="2.4"/>' +
+          '<rect x="82" y="114" width="17" height="62" fill="#4a4a4a" stroke="#000" stroke-width="2.4"/>' +
+          '<ellipse cx="65" cy="181" rx="13" ry="6" fill="#1f1f1f" stroke="#000" stroke-width="2.2"/>' +
+          '<ellipse cx="91" cy="181" rx="13" ry="6" fill="#1f1f1f" stroke="#000" stroke-width="2.2"/>' +
+          '<rect x="44" y="72" width="68" height="72" rx="6" fill="#8a8a8a" stroke="#000" stroke-width="2.6"/>' +
+          '<polygon points="65,73 78,102 75,73" fill="#ededed" stroke="#000" stroke-width="2"/>' +
+          '<polygon points="91,73 78,102 81,73" fill="#ededed" stroke="#000" stroke-width="2"/>' +
+          '<rect x="30" y="76" width="14" height="48" fill="#767676" stroke="#000" stroke-width="2.2"/>' +
+          '<rect x="112" y="76" width="14" height="48" fill="#767676" stroke="#000" stroke-width="2.2"/>' +
+          '<ellipse cx="37" cy="128" rx="5.5" ry="5" fill="#f4f4f4" stroke="#000" stroke-width="2"/>' +
+          '<ellipse cx="119" cy="128" rx="5.5" ry="5" fill="#f4f4f4" stroke="#000" stroke-width="2"/>';
+      } else {
+        bodySvg =
+          '<rect x="57" y="114" width="17" height="62" fill="#2e2e2e" stroke="#000" stroke-width="2.4"/>' +
+          '<rect x="82" y="114" width="17" height="62" fill="#2e2e2e" stroke="#000" stroke-width="2.4"/>' +
+          '<ellipse cx="65" cy="181" rx="13" ry="6" fill="#1f1f1f" stroke="#000" stroke-width="2.2"/>' +
+          '<ellipse cx="91" cy="181" rx="13" ry="6" fill="#1f1f1f" stroke="#000" stroke-width="2.2"/>' +
+          '<rect x="42" y="70" width="72" height="64" rx="8" fill="#4d4d4d" stroke="#000" stroke-width="2.6"/>' +
+          '<line x1="44" y1="92" x2="112" y2="92" stroke="#fff" stroke-width="2"/>' +
+          '<line x1="44" y1="114" x2="112" y2="114" stroke="#fff" stroke-width="2"/>' +
+          '<rect x="28" y="75" width="14" height="48" rx="5" fill="#3d3d3d" stroke="#000" stroke-width="2.2"/>' +
+          '<rect x="114" y="75" width="14" height="48" rx="5" fill="#3d3d3d" stroke="#000" stroke-width="2.2"/>' +
+          '<ellipse cx="35" cy="128" rx="6.5" ry="6" fill="#1e1e1e" stroke="#000" stroke-width="2"/>' +
+          '<ellipse cx="121" cy="128" rx="6.5" ry="6" fill="#1e1e1e" stroke="#000" stroke-width="2"/>' +
+          '<rect x="54" y="65" width="48" height="13" rx="5" fill="#ffffff" stroke="#000" stroke-width="2.4"/>';
+      }
+
+      var umbrellaSvg = isRainy
+        ? '<line x1="148" y1="128" x2="148" y2="34" stroke="#000" stroke-width="3"/>' +
+          '<path d="M124,44 Q148,12 168,44 Z" fill="#000"/>'
+        : '';
+
+      var headSvg =
+        '<path d="M54,34 Q70,8 100,14 Q120,18 116,40 Z" fill="#b8b8b8" stroke="#000" stroke-width="2.4"/>' +
+        '<ellipse cx="106" cy="18" rx="13" ry="11" fill="#c8c8c8" stroke="#000" stroke-width="2.2"/>' +
+        '<path d="M101,19 A5.5,5.5 0 1,1 112,17" fill="none" stroke="#000" stroke-width="2"/>' +
+        '<ellipse cx="78" cy="45" rx="29" ry="23" fill="#f5f5f5" stroke="#000" stroke-width="2.6"/>' +
+        '<ellipse cx="49" cy="46" rx="5.5" ry="8" fill="#ededed" stroke="#000" stroke-width="2"/>' +
+        '<ellipse cx="107" cy="46" rx="5.5" ry="8" fill="#ededed" stroke="#000" stroke-width="2"/>' +
+        '<path d="M60,34 Q67,29 74,34" fill="none" stroke="#000" stroke-width="2"/>' +
+        '<path d="M82,34 Q89,29 96,34" fill="none" stroke="#000" stroke-width="2"/>' +
+        '<circle cx="67" cy="44" r="7.5" fill="#000"/>' +
+        '<circle cx="89" cy="44" r="7.5" fill="#000"/>' +
+        '<circle cx="69" cy="43" r="2.5" fill="#fff"/>' +
+        '<circle cx="91" cy="43" r="2.5" fill="#fff"/>' +
+        '<ellipse cx="79" cy="58" rx="4" ry="4.5" fill="#666" stroke="#000" stroke-width="1.8"/>';
+
+      byId("character-box").innerHTML =
+        '<svg width="170" height="196" viewBox="0 0 170 196" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect x="0" y="0" width="170" height="196" fill="#ffffff"/>' +
+        bodySvg + headSvg + umbrellaSvg +
+        '</svg>';
+    }
+
+    function fetchWeather() {
+      try {
+        var xhr = new XMLHttpRequest();
+        var url = "https://api.open-meteo.com/v1/forecast?latitude=" + LAT + "&longitude=" + LON + "&current_weather=true&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul";
+        xhr.open("GET", url, true);
+        xhr.onreadystatechange = function() {
+          if (xhr.readyState === 4 && xhr.status === 200) {
+            try {
+              var d = JSON.parse(xhr.responseText);
+              var t = Math.round(d.current_weather.temperature);
+              var maxT = Math.round(d.daily.temperature_2m_max[0]);
+              var minT = Math.round(d.daily.temperature_2m_min[0]);
+              var r = d.daily.precipitation_probability_max[0];
+              byId("temp-display").innerHTML = t + "°C";
+              byId("weather-detail").innerHTML = "남양주 호평동<br>최저 " + minT + "° / 최고 " + maxT + "° · 강수확률 " + r + "%";
+              byId("outfit-display").innerHTML = "옷차림: " + getOutfitText(t);
+              var card = byId("advice-card");
+              var umb = byId("umbrella-display");
+              if (r >= 40) {
+                card.className = "advice-card rain-mode";
+                umb.innerHTML = "우산 챙기세요! (" + r + "%)";
+              } else {
+                card.className = "advice-card";
+                umb.innerHTML = t <= 0 ? "한파 주의 · 우산 필요 없음" : "우산 필요 없음";
+              }
+              renderCharacter(t, r);
+            } catch (e) {}
+          }
+        };
+        xhr.send();
+      } catch (e) {}
+    }
+
+    updateClock();
+    renderCharacter(5, 10);
+    fetchWeather();
+
+    setInterval(updateClock, 1000);
+    setInterval(fetchWeather, 600000);
+  </script>
+</body>
+</html>
